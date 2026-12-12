@@ -11,7 +11,7 @@ from functools import wraps
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import Flask, jsonify, request, send_from_directory, session, redirect, Response
-from pymongo import ASCENDING, MongoClient
+from pymongo import ASCENDING, DESCENDING, MongoClient
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -354,7 +354,7 @@ def api_dashboard():
     day = valid_date(request.args.get("date") or today_iso())
     stock = stock_for(day)
 
-    sale_docs = list(sales.find({"date": day}).sort([("time", ASCENDING), ("createdAt", ASCENDING)]))
+    sale_docs = list(sales.find({"date": day}).sort([("time", DESCENDING), ("createdAt", DESCENDING)]))
     bottles = 0
     total = cash = upi = profit = day_pending = 0.0
     for d in sale_docs:
@@ -508,7 +508,7 @@ def api_pay_sales():
 @login_required
 def api_export_csv():
     day = valid_date(request.args.get("date") or today_iso())
-    sale_docs = list(sales.find({"date": day}).sort([("time", ASCENDING), ("createdAt", ASCENDING)]))
+    sale_docs = list(sales.find({"date": day}).sort([("time", DESCENDING), ("createdAt", DESCENDING)]))
     
     output = io.StringIO()
     writer = csv.writer(output)
