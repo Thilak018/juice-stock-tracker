@@ -334,27 +334,10 @@
     var q = parseInt($('qsQty').value, 10) || 1;
     var total = q * qsCurrentStock.rate;
     $('qsTotal').textContent = moneyTight(total);
-    var mode = document.querySelector('input[name="qsMode"]:checked').value;
-    if (mode === 'Pending') {
-      $('qsSubmit').textContent = 'Record Pending (' + moneyTight(total) + ')';
-    } else {
-      $('qsSubmit').textContent = 'Sell Now (' + mode + ' • ' + moneyTight(total) + ')';
-    }
+    $('qsSubmit').textContent = 'Add';
   }
 
   function syncQuickSellUI() {
-    var mode = document.querySelector('input[name="qsMode"]:checked').value;
-    var isPending = mode === 'Pending';
-    $('qsRemarksBox').classList.toggle('d-none', !isPending);
-    if (isPending) {
-      $('qsCustomerLabel').textContent = 'Customer Name * (Required for credit)';
-      $('qsHint').textContent = 'Enter the customer name who will pay later.';
-      $('qsTitle').textContent = 'Pay later (credit) — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
-    } else {
-      $('qsCustomerLabel').textContent = 'Customer Name';
-      $('qsHint').textContent = 'Enter customer name (or leave as Walk-in).';
-      $('qsTitle').textContent = 'Quick sell (' + mode + ') — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
-    }
     updateQuickSellTotal();
   }
 

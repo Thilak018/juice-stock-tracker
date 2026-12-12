@@ -287,57 +287,31 @@
   </div>
 
   <!-- Quick Sell Modal -->
-  <div class="modal fade" id="quickSellModal" tabindex="-1" aria-labelledby="qsTitle" aria-hidden="true">
+  <div class="modal fade" id="quickSellModal" tabindex="-1" aria-label="Quick sell" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <form class="modal-content" id="quickSellForm" novalidate>
-        <div class="modal-header py-2">
-          <h5 class="modal-title fs-6" id="qsTitle">Quick sell</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body py-3">
+        <div class="modal-body p-4">
           <div class="alert alert-danger py-2 d-none" id="qsError"></div>
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-bold text-gold fs-5" id="qsBrand">Brand</span>
-            <span class="badge bg-primary text-white" id="qsRate">₹ 80</span>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="qsCustomer" id="qsCustomerLabel">Customer Name</label>
-            <input class="form-control" id="qsCustomer" placeholder="e.g. Rahul Kumar or Walk-in" maxlength="60" required autocomplete="off">
-            <div class="form-text text-muted-soft" id="qsHint">Enter customer name (or press Enter)</div>
-          </div>
-          <div class="row g-2 mb-3">
-            <div class="col-6">
-              <label class="form-label" for="qsQty">Quantity</label>
-              <div class="input-group input-group-sm">
-                <button class="btn btn-outline-secondary" type="button" id="qsQtyMinus">−</button>
-                <input type="number" class="form-control text-center fw-bold" id="qsQty" value="1" min="1" step="1" required>
-                <button class="btn btn-outline-secondary" type="button" id="qsQtyPlus">＋</button>
-              </div>
-            </div>
-            <div class="col-6">
-              <label class="form-label">Total Amount</label>
-              <div class="form-control form-control-sm text-end fw-bold text-gold" id="qsTotal">₹ 80</div>
-            </div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label d-block">Payment Mode / Status</label>
-            <div class="btn-group w-100" role="group">
-              <input type="radio" class="btn-check" name="qsMode" id="qsModeUpi" value="UPI">
-              <label class="btn btn-sm btn-outline-primary" for="qsModeUpi">UPI</label>
-              <input type="radio" class="btn-check" name="qsMode" id="qsModeCash" value="Cash">
-              <label class="btn btn-sm btn-outline-warning" for="qsModeCash">Cash</label>
-              <input type="radio" class="btn-check" name="qsMode" id="qsModeLater" value="Pending">
-              <label class="btn btn-sm btn-outline-danger" for="qsModeLater">Later</label>
-            </div>
-          </div>
-          <div class="mb-2 d-none" id="qsRemarksBox">
-            <label class="form-label" for="qsRemarks">Credit Notes / Phone</label>
-            <input class="form-control form-control-sm" id="qsRemarks" placeholder="Optional notes" maxlength="120">
+          <label class="form-label" for="qsCustomer" id="qsCustomerLabel">Customer name</label>
+          <input class="form-control" id="qsCustomer" placeholder="Customer name" maxlength="60" required autocomplete="off">
+
+          <!-- Kept for the sale logic but not shown: brand, rate, qty (1), mode (set by the button you tapped) -->
+          <div class="d-none" aria-hidden="true">
+            <h5 id="qsTitle"></h5>
+            <span id="qsBrand"></span><span id="qsRate"></span><div id="qsHint"></div>
+            <button type="button" id="qsQtyMinus" tabindex="-1"></button>
+            <input type="number" id="qsQty" value="1" min="1" step="1" tabindex="-1">
+            <button type="button" id="qsQtyPlus" tabindex="-1"></button>
+            <div id="qsTotal"></div>
+            <input type="radio" name="qsMode" id="qsModeUpi" value="UPI">
+            <input type="radio" name="qsMode" id="qsModeCash" value="Cash">
+            <input type="radio" name="qsMode" id="qsModeLater" value="Pending">
+            <div id="qsRemarksBox"><input id="qsRemarks" maxlength="120"></div>
           </div>
         </div>
-        <div class="modal-footer py-2">
-          <button type="button" class="btn btn-sm btn-outline-light" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-sm btn-gold fw-bold px-3" id="qsSubmit">Sell Now</button>
+        <div class="modal-footer border-0 pt-0 px-4 pb-4">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gold px-4" id="qsSubmit">Add</button>
         </div>
       </form>
     </div>
