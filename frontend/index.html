@@ -318,6 +318,7 @@
       <form class="modal-content" id="quickSellForm" novalidate>
         <div class="modal-body p-4">
           <div class="alert alert-danger py-2 d-none" id="qsError"></div>
+          <div class="fw-bold text-gold fs-5 mb-3" id="qsBrand"></div>
           <div class="mb-3">
             <label class="form-label" for="qsCustomer" id="qsCustomerLabel">Customer name</label>
             <input class="form-control" id="qsCustomer" placeholder="Enter customer name" maxlength="60" required autocomplete="off">
@@ -329,10 +330,10 @@
             <div class="invalid-feedback" id="qsQtyFeedback">Enter a valid quantity.</div>
           </div>
 
-          <!-- Kept for the sale logic but not shown: brand, rate, mode (set by the button you tapped) -->
+          <!-- Kept for the sale logic but not shown: rate, mode (set by the button you tapped) -->
           <div class="d-none" aria-hidden="true">
             <h5 id="qsTitle"></h5>
-            <span id="qsBrand"></span><span id="qsRate"></span><div id="qsHint"></div>
+            <span id="qsRate"></span><div id="qsHint"></div>
             <div id="qsTotal"></div>
             <input type="radio" name="qsMode" id="qsModeUpi" value="UPI">
             <input type="radio" name="qsMode" id="qsModeCash" value="Cash">
