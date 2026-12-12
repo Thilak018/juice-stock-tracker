@@ -370,7 +370,8 @@
     $('qsRate').textContent = moneyTight(st.rate) + ' / bottle';
     $('qsQty').value = 1;
     $('qsQty').max = Math.max(st.closing, 1);
-    $('qsCustomer').value = mode === 'Pending' ? '' : 'Walk-in';
+    $('qsCustomer').value = '';
+    $('qsCustomer').placeholder = mode === 'Pending' ? 'Customer name (required)' : 'Customer name (optional)';
 
     if (mode === 'UPI') $('qsModeUpi').checked = true;
     else if (mode === 'Cash') $('qsModeCash').checked = true;
