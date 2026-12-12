@@ -113,7 +113,6 @@
     setValue($('cTotalSales'), s.totalBottles || 0);
     setValue($('cCollection'), money(s.totalCollection || 0));
     $('cSplit').textContent = 'Cash: ' + moneyTight(s.cash || 0) + ' | UPI: ' + moneyTight(s.upi || 0);
-    setValue($('cOpening'), s.opening || 0);
     setValue($('cClosing'), s.closing || 0);
     setValue($('cProfit'), money(s.profit || 0));
     if (date) {

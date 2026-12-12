@@ -85,7 +85,7 @@ body {
 }
 
 /* ---------- stat cards ---------- */
-.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
 .stat-card { padding: 1.1rem 1.25rem; height: 100%; transition: background .15s; }
 .stats .stat-card + .stat-card { border-left: 1px solid var(--line); }
 .stat-card .label { font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: .35rem; font-weight: 600; }
@@ -331,6 +331,7 @@ input[type="date"], input[type="time"] { color-scheme: dark; }
   .stats .stat-card { border-left: 0 !important; }
   .stats .stat-card:nth-child(even) { border-left: 1px solid var(--line) !important; }
   .stats .stat-card:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stats .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .stat-card .value { font-size: 1.3rem; }
   .search-box { max-width: 100%; flex: 1 1 100%; }
 }
