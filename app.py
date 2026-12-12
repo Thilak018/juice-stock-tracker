@@ -623,7 +623,7 @@ def api_edit_product(orig_name):
         raise ApiError("Brand name is too long (max 40 characters)")
     rate = number(data, "rate", "Rate")
     cost = number(data, "cost", "Cost price")
-    low = whole(data, "lowStock", "Low-stock level") if "lowStock" in data else 10
+    low = whole(data, "lowStock", "Low-stock level") if "lowStock" in data else prod.get("lowStock", 10)
     if rate < 0 or cost < 0 or low < 0:
         raise ApiError("Values cannot be negative")
     if rate > 1_000_000 or cost > 1_000_000:

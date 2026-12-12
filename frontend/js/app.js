@@ -671,7 +671,6 @@
       $('ebName').value = p.name;
       $('ebRate').value = p.rate;
       $('ebCost').value = p.cost;
-      $('ebLow').value = p.lowStock;
     }
     var st = currentStock(orig);
     $('ebStockInfo').textContent = st
@@ -714,8 +713,7 @@
     var body = {
       name: $('ebName').value,
       rate: parseFloat($('ebRate').value),
-      cost: parseFloat($('ebCost').value),
-      lowStock: parseInt($('ebLow').value, 10)
+      cost: parseFloat($('ebCost').value)
     };
     $('editBrandSubmit').disabled = true;
     api('/api/products/' + encodeURIComponent(orig), { method: 'PUT', body: body }).then(function () {
