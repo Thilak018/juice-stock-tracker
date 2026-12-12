@@ -344,19 +344,6 @@
     r.addEventListener('change', syncQuickSellUI);
   });
 
-  $('qsQtyMinus').addEventListener('click', function () {
-    var val = Math.max(1, (parseInt($('qsQty').value, 10) || 1) - 1);
-    $('qsQty').value = val;
-    updateQuickSellTotal();
-  });
-
-  $('qsQtyPlus').addEventListener('click', function () {
-    var maxVal = qsCurrentStock ? qsCurrentStock.closing : 999;
-    var val = Math.min(maxVal, (parseInt($('qsQty').value, 10) || 1) + 1);
-    $('qsQty').value = val;
-    updateQuickSellTotal();
-  });
-
   $('qsQty').addEventListener('input', updateQuickSellTotal);
 
   function openQuickSellModal(st, mode) {
@@ -365,10 +352,12 @@
     $('quickSellForm').classList.remove('was-validated');
     hideErr($('qsError'));
 
+    var maxAvail = Math.max(st.closing, 1);
     $('qsBrand').textContent = st.brand;
     $('qsRate').textContent = moneyTight(st.rate) + ' / bottle';
     $('qsQty').value = 1;
-    $('qsQty').max = Math.max(st.closing, 1);
+    $('qsQty').max = maxAvail;
+    $('qsQtyFeedback').textContent = 'Enter qty between 1 and ' + maxAvail + '.';
     $('qsCustomer').value = '';
     $('qsCustomer').placeholder = 'Enter customer name';
 
@@ -390,7 +379,7 @@
     $('qsCustomer').value = $('qsCustomer').value.trim();
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
-      $('qsCustomer').focus();
+      (!($('qsCustomer').checkValidity()) ? $('qsCustomer') : $('qsQty')).focus();
       return;
     }
 
@@ -398,7 +387,7 @@
     var isPending = mode === 'Pending';
     var customer = $('qsCustomer').value;
 
-    var qty = parseInt($('qsQty').value, 10) || 1;
+    var qty = parseInt($('qsQty').value, 10);
     var remarks = $('qsRemarks').value.trim() || (isPending ? 'Credit sale' : 'Quick sell');
 
     $('qsSubmit').disabled = true;

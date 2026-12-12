@@ -79,7 +79,7 @@
     <section class="panel-neon p-3 p-md-4 mb-4 no-print">
       <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
         <h2 class="section-title mb-0">Quick sell</h2>
-        <small class="text-muted-soft">Pick a brand and payment option, then enter the customer name.</small>
+        <small class="text-muted-soft">Pick a brand and payment option, then enter customer name and qty.</small>
       </div>
       <div class="row g-3" id="quickSell"></div>
     </section>
@@ -318,17 +318,21 @@
       <form class="modal-content" id="quickSellForm" novalidate>
         <div class="modal-body p-4">
           <div class="alert alert-danger py-2 d-none" id="qsError"></div>
-          <label class="form-label" for="qsCustomer" id="qsCustomerLabel">Customer name</label>
-          <input class="form-control" id="qsCustomer" placeholder="Enter customer name" maxlength="60" required autocomplete="off">
-          <div class="invalid-feedback">Customer name is required.</div>
+          <div class="mb-3">
+            <label class="form-label" for="qsCustomer" id="qsCustomerLabel">Customer name</label>
+            <input class="form-control" id="qsCustomer" placeholder="Enter customer name" maxlength="60" required autocomplete="off">
+            <div class="invalid-feedback">Customer name is required.</div>
+          </div>
+          <div>
+            <label class="form-label" for="qsQty">Qty</label>
+            <input class="form-control" type="number" id="qsQty" value="1" min="1" step="1" required>
+            <div class="invalid-feedback" id="qsQtyFeedback">Enter a valid quantity.</div>
+          </div>
 
-          <!-- Kept for the sale logic but not shown: brand, rate, qty (1), mode (set by the button you tapped) -->
+          <!-- Kept for the sale logic but not shown: brand, rate, mode (set by the button you tapped) -->
           <div class="d-none" aria-hidden="true">
             <h5 id="qsTitle"></h5>
             <span id="qsBrand"></span><span id="qsRate"></span><div id="qsHint"></div>
-            <button type="button" id="qsQtyMinus" tabindex="-1"></button>
-            <input type="number" id="qsQty" value="1" min="1" step="1" tabindex="-1">
-            <button type="button" id="qsQtyPlus" tabindex="-1"></button>
             <div id="qsTotal"></div>
             <input type="radio" name="qsMode" id="qsModeUpi" value="UPI">
             <input type="radio" name="qsMode" id="qsModeCash" value="Cash">
