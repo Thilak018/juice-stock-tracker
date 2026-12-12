@@ -230,6 +230,7 @@
   }
 
   function renderStock(list) {
+    if (!$('stockBody')) return;
     var body = $('stockBody');
     clear(body);
     list.forEach(function (st) {
@@ -279,6 +280,7 @@
   }
 
   function renderPayment(s) {
+    if (!$('pie')) return;
     s = s || {};
     var cash = s.cash || 0;
     var upi = s.upi || 0;
@@ -305,6 +307,7 @@
   }
 
   function renderAlerts(list) {
+    if (!$('alertsBox')) return;
     var box = $('alertsBox');
     clear(box);
     list.forEach(function (a) {
