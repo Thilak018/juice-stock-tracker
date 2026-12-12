@@ -32,7 +32,8 @@
         <div class="d-flex flex-wrap gap-2 mt-4 no-print">
           <button class="btn btn-gold btn-press" id="btnAddSale">Add sale</button>
           <button class="btn btn-ghost btn-press" id="btnRestock">Restock</button>
-          <button class="btn btn-ghost btn-press" id="btnBrand">Add / edit brand</button>
+          <button class="btn btn-ghost btn-press" id="btnAddBrand">Add brand</button>
+          <button class="btn btn-ghost btn-press" id="btnEditBrand">Edit brand</button>
           <button class="btn btn-ghost btn-ghost-danger btn-press" id="btnDeleteBrand">Delete brand</button>
         </div>
       </div>
@@ -237,30 +238,59 @@
     </div>
   </div>
 
-  <!-- Brand modal -->
-  <div class="modal fade" id="brandModal" tabindex="-1" aria-labelledby="brandTitle" aria-hidden="true">
+  <!-- Add Brand modal -->
+  <div class="modal fade" id="addBrandModal" tabindex="-1" aria-labelledby="addBrandTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <form class="modal-content" id="brandForm" novalidate>
-        <div class="modal-header"><h5 class="modal-title" id="brandTitle">Add / Edit Brand</h5>
+      <form class="modal-content" id="addBrandForm" novalidate>
+        <div class="modal-header"><h5 class="modal-title" id="addBrandTitle">Add brand</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
         <div class="modal-body">
-          <div class="alert alert-danger py-2 d-none" id="brandError"></div>
+          <div class="alert alert-danger py-2 d-none" id="addBrandError"></div>
           <div class="row g-3">
-            <div class="col-12"><label class="form-label" for="bName">Brand name (pick existing to edit)</label>
-              <input class="form-control" id="bName" list="brandList" maxlength="40" required autocomplete="off">
-              <datalist id="brandList"></datalist></div>
-            <div class="col-6"><label class="form-label" for="bRate">Selling rate (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="bRate" required></div>
-            <div class="col-6"><label class="form-label" for="bCost">Cost price (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="bCost" required></div>
-            <div class="col-6"><label class="form-label" for="bLow">Low-stock alert at</label>
-              <input class="form-control" type="number" min="0" step="1" id="bLow" value="10" required></div>
-            <div class="col-6"><label class="form-label" for="bInitial">Opening stock (new only)</label>
-              <input class="form-control" type="number" min="0" step="1" id="bInitial" value="0"></div>
+            <div class="col-12"><label class="form-label" for="abName">Brand name</label>
+              <input class="form-control" id="abName" placeholder="e.g. Maaza" maxlength="40" required autocomplete="off">
+              <div class="invalid-feedback">Brand name is required.</div></div>
+            <div class="col-6"><label class="form-label" for="abRate">Selling rate (₹)</label>
+              <input class="form-control" type="number" min="0" step="0.5" id="abRate" required></div>
+            <div class="col-6"><label class="form-label" for="abCost">Cost price (₹)</label>
+              <input class="form-control" type="number" min="0" step="0.5" id="abCost" required></div>
+            <div class="col-6"><label class="form-label" for="abLow">Low-stock alert at</label>
+              <input class="form-control" type="number" min="0" step="1" id="abLow" value="10" required></div>
+            <div class="col-6"><label class="form-label" for="abInitial">Opening stock</label>
+              <input class="form-control" type="number" min="0" step="1" id="abInitial" value="0" required></div>
           </div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-gold fw-bold">Save brand</button></div>
+          <button type="submit" class="btn btn-gold fw-bold" id="addBrandSubmit">Add brand</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Brand modal -->
+  <div class="modal fade" id="editBrandModal" tabindex="-1" aria-labelledby="editBrandTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="editBrandForm" novalidate>
+        <div class="modal-header"><h5 class="modal-title" id="editBrandTitle">Edit brand</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body">
+          <div class="alert alert-danger py-2 d-none" id="editBrandError"></div>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label" for="ebSelect">Select brand</label>
+              <select class="form-select" id="ebSelect" required></select>
+              <div class="form-text text-muted-soft" id="ebStockInfo"></div></div>
+            <div class="col-12"><label class="form-label" for="ebName">Brand name</label>
+              <input class="form-control" id="ebName" maxlength="40" required autocomplete="off">
+              <div class="invalid-feedback">Brand name is required.</div></div>
+            <div class="col-6"><label class="form-label" for="ebRate">Selling rate (₹)</label>
+              <input class="form-control" type="number" min="0" step="0.5" id="ebRate" required></div>
+            <div class="col-6"><label class="form-label" for="ebCost">Cost price (₹)</label>
+              <input class="form-control" type="number" min="0" step="0.5" id="ebCost" required></div>
+            <div class="col-12"><label class="form-label" for="ebLow">Low-stock alert at</label>
+              <input class="form-control" type="number" min="0" step="1" id="ebLow" required></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gold fw-bold" id="editBrandSubmit">Update brand</button></div>
       </form>
     </div>
   </div>

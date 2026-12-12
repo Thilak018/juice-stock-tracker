@@ -580,7 +580,7 @@ def api_products():
 
 @app.post("/api/products")
 @login_required
-def api_save_product():
+def api_add_product():
     data = body_json()
     name = s(data, "name")
     if not name or len(name) > 40:
@@ -590,19 +590,57 @@ def api_save_product():
     low = whole(data, "lowStock", "Low-stock level")
     if rate < 0 or cost < 0 or low < 0:
         raise ApiError("Values cannot be negative")
-    if products.find_one({"name": name}):
-        products.update_one({"name": name}, {"$set": {"rate": rate, "cost": cost, "lowStock": low}})
-    else:
-        initial = whole(data, "initialStock", "Opening stock") if "initialStock" in data else 0
-        if initial < 0:
-            raise ApiError("Opening stock cannot be negative")
-        # a brand that was deleted earlier may still have old sales/purchases: cancel them out so
-        # the stock you type here is exactly what you have now
-        bought = sum(x["qty"] for x in purchases.find({"brand": name}, {"qty": 1}))
-        sold = sum(x["qty"] for x in sales.find({"brand": name}, {"qty": 1}))
-        products.insert_one({"name": name, "rate": rate, "cost": cost, "lowStock": low,
-                             "initialStock": initial + sold - bought})
+    if rate > 1_000_000 or cost > 1_000_000:
+        raise ApiError("Rate and cost must be at most 1,000,000")
+    existing = products.find_one({"name": {"$regex": f"^{re.escape(name)}$", "$options": "i"}})
+    if existing:
+        raise ApiError(f"Brand '{existing['name']}' already exists. Use Edit brand to update it.")
+    initial = whole(data, "initialStock", "Opening stock") if "initialStock" in data else 0
+    if initial < 0:
+        raise ApiError("Opening stock cannot be negative")
+    # A brand that was deleted earlier may still have old sales/purchases: align casing and cancel
+    # them out so the opening stock typed here is the exact stock available now.
+    name_re = {"$regex": f"^{re.escape(name)}$", "$options": "i"}
+    sales.update_many({"brand": name_re}, {"$set": {"brand": name}})
+    purchases.update_many({"brand": name_re}, {"$set": {"brand": name}})
+    bought = sum(x["qty"] for x in purchases.find({"brand": name}, {"qty": 1}))
+    sold = sum(x["qty"] for x in sales.find({"brand": name}, {"qty": 1}))
+    products.insert_one({"name": name, "rate": rate, "cost": cost, "lowStock": low,
+                         "initialStock": initial + sold - bought})
     return jsonify(ok=True), 201
+
+
+@app.put("/api/products/<orig_name>")
+@login_required
+def api_edit_product(orig_name):
+    orig_name = orig_name.strip()
+    prod = products.find_one({"name": orig_name})
+    if not prod:
+        raise ApiError("Brand not found", 404)
+    data = body_json()
+    new_name = s(data, "name") or prod["name"]
+    if len(new_name) > 40:
+        raise ApiError("Brand name is too long (max 40 characters)")
+    rate = number(data, "rate", "Rate")
+    cost = number(data, "cost", "Cost price")
+    low = whole(data, "lowStock", "Low-stock level")
+    if rate < 0 or cost < 0 or low < 0:
+        raise ApiError("Values cannot be negative")
+    if rate > 1_000_000 or cost > 1_000_000:
+        raise ApiError("Rate and cost must be at most 1,000,000")
+    clash = products.find_one({
+        "_id": {"$ne": prod["_id"]},
+        "name": {"$regex": f"^{re.escape(new_name)}$", "$options": "i"},
+    })
+    if clash:
+        raise ApiError(f"Another brand named '{clash['name']}' already exists")
+    products.update_one({"_id": prod["_id"]}, {"$set": {
+        "name": new_name, "rate": rate, "cost": cost, "lowStock": low
+    }})
+    if new_name != prod["name"]:
+        sales.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
+        purchases.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
+    return jsonify(ok=True)
 
 
 @app.delete("/api/products/<name>")

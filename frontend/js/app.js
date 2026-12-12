@@ -436,7 +436,8 @@
    * ------------------------------------------------------------------ */
   var saleModal = new bootstrap.Modal($('saleModal'));
   var restockModal = new bootstrap.Modal($('restockModal'));
-  var brandModal = new bootstrap.Modal($('brandModal'));
+  var addBrandModal = new bootstrap.Modal($('addBrandModal'));
+  var editBrandModal = new bootstrap.Modal($('editBrandModal'));
 
   function currentStock(brand) {
     return state.stock.filter(function (s) { return s.brand === brand; })[0];
@@ -625,48 +626,110 @@
     }).catch(function (err) { showErr($('restockError'), err.message); });
   });
 
-  $('btnBrand').addEventListener('click', function () {
-    $('brandForm').reset();
-    $('brandForm').classList.remove('was-validated');
-    $('bInitial').disabled = false;
-    hideErr($('brandError'));
+  /* ------------------------------------------------------------------
+   * Add brand modal
+   * ------------------------------------------------------------------ */
+  $('btnAddBrand').addEventListener('click', function () {
+    $('addBrandForm').reset();
+    $('addBrandForm').classList.remove('was-validated');
+    hideErr($('addBrandError'));
+    addBrandModal.show();
+    setTimeout(function () { $('abName').focus(); }, 250);
+  });
+
+  $('addBrandForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.currentTarget;
+    hideErr($('addBrandError'));
+    $('abName').value = $('abName').value.trim();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+
+    var body = {
+      name: $('abName').value,
+      rate: parseFloat($('abRate').value),
+      cost: parseFloat($('abCost').value),
+      lowStock: parseInt($('abLow').value, 10),
+      initialStock: parseInt($('abInitial').value || '0', 10)
+    };
+    $('addBrandSubmit').disabled = true;
+    api('/api/products', { method: 'POST', body: body }).then(function () {
+      addBrandModal.hide();
+      toast('Brand "' + body.name + '" added');
+      return load();
+    }).catch(function (err) {
+      showErr($('addBrandError'), err.message);
+    }).finally(function () {
+      $('addBrandSubmit').disabled = false;
+    });
+  });
+
+  /* ------------------------------------------------------------------
+   * Edit brand modal
+   * ------------------------------------------------------------------ */
+  function fillEditBrandFields() {
+    var orig = $('ebSelect').value;
+    var p = state.products.filter(function (x) { return x.name === orig; })[0];
+    if (p) {
+      $('ebName').value = p.name;
+      $('ebRate').value = p.rate;
+      $('ebCost').value = p.cost;
+      $('ebLow').value = p.lowStock;
+    }
+    var st = currentStock(orig);
+    $('ebStockInfo').textContent = st
+      ? 'Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') + ' (use Restock to add stock)'
+      : '';
+  }
+
+  $('ebSelect').addEventListener('change', function () {
+    hideErr($('editBrandError'));
+    fillEditBrandFields();
+  });
+
+  $('btnEditBrand').addEventListener('click', function () {
+    if (!state.stock.length) { toast('No brands to edit. Add a brand first.', 'warning'); return; }
+    $('editBrandForm').reset();
+    $('editBrandForm').classList.remove('was-validated');
+    hideErr($('editBrandError'));
     api('/api/products').then(function (d) {
-      state.products = d.products;
-      var list = $('brandList');
-      clear(list);
-      d.products.forEach(function (p) { list.appendChild(el('option', { attrs: { value: p.name } })); });
-      brandModal.show();
+      state.products = d.products || [];
+      if (!state.products.length) { toast('No brands to edit. Add a brand first.', 'warning'); return; }
+      var sel = $('ebSelect');
+      clear(sel);
+      state.products.forEach(function (p) {
+        sel.appendChild(el('option', { text: p.name, attrs: { value: p.name } }));
+      });
+      fillEditBrandFields();
+      editBrandModal.show();
     }).catch(function (err) { toast(err.message, 'danger'); });
   });
 
-  $('bName').addEventListener('input', function () {
-    var name = $('bName').value.trim();
-    var p = state.products.filter(function (x) { return x.name === name; })[0];
-    if (p) {
-      $('bRate').value = p.rate; $('bCost').value = p.cost; $('bLow').value = p.lowStock;
-      $('bInitial').value = p.initialStock; $('bInitial').disabled = true;
-    } else {
-      $('bInitial').disabled = false;
-    }
-  });
-
-  $('brandForm').addEventListener('submit', function (e) {
+  $('editBrandForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = e.currentTarget;
+    hideErr($('editBrandError'));
+    $('ebName').value = $('ebName').value.trim();
     form.classList.add('was-validated');
     if (!form.checkValidity()) return;
+
+    var orig = $('ebSelect').value;
     var body = {
-      name: $('bName').value.trim(),
-      rate: parseFloat($('bRate').value),
-      cost: parseFloat($('bCost').value),
-      lowStock: parseInt($('bLow').value, 10)
+      name: $('ebName').value,
+      rate: parseFloat($('ebRate').value),
+      cost: parseFloat($('ebCost').value),
+      lowStock: parseInt($('ebLow').value, 10)
     };
-    if (!$('bInitial').disabled) body.initialStock = parseInt($('bInitial').value || '0', 10);
-    api('/api/products', { method: 'POST', body: body }).then(function () {
-      brandModal.hide();
-      toast('Brand saved');
+    $('editBrandSubmit').disabled = true;
+    api('/api/products/' + encodeURIComponent(orig), { method: 'PUT', body: body }).then(function () {
+      editBrandModal.hide();
+      toast('Brand "' + body.name + '" updated');
       return load();
-    }).catch(function (err) { showErr($('brandError'), err.message); });
+    }).catch(function (err) {
+      showErr($('editBrandError'), err.message);
+    }).finally(function () {
+      $('editBrandSubmit').disabled = false;
+    });
   });
 
   /* ------------------------------------------------------------------
