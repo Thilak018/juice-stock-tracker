@@ -647,9 +647,7 @@
     var body = {
       name: $('abName').value,
       rate: parseFloat($('abRate').value),
-      cost: parseFloat($('abCost').value),
-      lowStock: parseInt($('abLow').value, 10),
-      initialStock: parseInt($('abInitial').value || '0', 10)
+      cost: parseFloat($('abCost').value)
     };
     $('addBrandSubmit').disabled = true;
     api('/api/products', { method: 'POST', body: body }).then(function () {
