@@ -608,6 +608,7 @@ def seed():
     admin_user = (os.environ.get("ADMIN_USERNAME") or "cuenconsolearena@gmail.com").strip()
     admin_pw = os.environ.get("ADMIN_PASSWORD") or "Arena@cnc"
 
+    first_run = users.count_documents({}) == 0  # sample data only on a brand-new database
     existing = users.find_one({"username": admin_user})
     if not existing:
         users.insert_one({"username": admin_user, "name": "Arena Admin", "hash": generate_password_hash(admin_pw)})
@@ -616,7 +617,7 @@ def seed():
         users.update_one({"username": admin_user}, {"$set": {"hash": generate_password_hash(admin_pw)}})
         print(f"Updated password for user '{admin_user}'.")
 
-    if products.count_documents({}) == 0:
+    if first_run and products.count_documents({}) == 0:
         products.insert_many([
             {"name": "Maaza", "rate": 80, "cost": 55, "lowStock": 10, "initialStock": 20},
             {"name": "Slice", "rate": 80, "cost": 55, "lowStock": 10, "initialStock": 5},
