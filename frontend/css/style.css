@@ -151,6 +151,55 @@ body {
 #payFilter .btn:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
 #payFilter .btn.active { background: var(--gold); color: #1a1403; }
 
+/* segmented radio toggles in Add / Edit Sale modal */
+.seg-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line-strong);
+}
+.seg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: .52rem .75rem;
+  border-radius: 9px;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.seg-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, .05);
+}
+.btn-check:focus-visible + .seg-btn {
+  box-shadow: 0 0 0 .2rem rgba(241, 192, 74, .25);
+}
+.btn-check:checked + .seg-paid {
+  background: var(--green);
+  border-color: var(--green);
+  color: #07251b;
+}
+.btn-check:checked + .seg-pending {
+  background: var(--red);
+  border-color: var(--red);
+  color: #2a0b0b;
+}
+.btn-check:checked + .seg-mode {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1a1403;
+}
+
 /* ---------- forms ---------- */
 .form-control, .form-select {
   background-color: rgba(255, 255, 255, .04);

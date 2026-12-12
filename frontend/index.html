@@ -190,20 +190,24 @@
               <input class="form-control" type="number" min="0" step="0.5" id="sRate" required></div>
             <div class="col-4"><label class="form-label" for="sAmount">Amount (₹)</label>
               <input class="form-control" id="sAmount" readonly tabindex="-1"></div>
-            <div class="col-12"><label class="form-label d-block">Payment status</label>
-              <div class="btn-group w-100" role="group">
+            <div class="col-12">
+              <label class="form-label d-block">Payment status</label>
+              <div class="seg-group" role="group" aria-label="Payment status">
                 <input type="radio" class="btn-check" name="sStatus" id="stPaid" value="Paid" checked>
-                <label class="btn btn-outline-success" for="stPaid">Paid</label>
+                <label class="seg-btn seg-paid" for="stPaid">Paid</label>
                 <input type="radio" class="btn-check" name="sStatus" id="stPending" value="Pending">
-                <label class="btn btn-outline-danger" for="stPending">Pending (pay later)</label>
-              </div></div>
-            <div class="col-12" id="payModeBox"><label class="form-label d-block">Payment mode</label>
-              <div class="btn-group w-100" role="group">
+                <label class="seg-btn seg-pending" for="stPending">Pending (pay later)</label>
+              </div>
+            </div>
+            <div class="col-12" id="payModeBox">
+              <label class="form-label d-block">Payment mode</label>
+              <div class="seg-group" role="group" aria-label="Payment mode">
                 <input type="radio" class="btn-check" name="sPay" id="payUpi" value="UPI" checked>
-                <label class="btn btn-outline-primary" for="payUpi">UPI</label>
+                <label class="seg-btn seg-mode" for="payUpi">UPI</label>
                 <input type="radio" class="btn-check" name="sPay" id="payCash" value="Cash">
-                <label class="btn btn-outline-warning" for="payCash">Cash</label>
-              </div></div>
+                <label class="seg-btn seg-mode" for="payCash">Cash</label>
+              </div>
+            </div>
             <div class="col-12"><label class="form-label" for="sRemarks">Remarks (optional)</label>
               <input class="form-control" id="sRemarks" maxlength="120"></div>
           </div>

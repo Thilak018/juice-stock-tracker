@@ -499,6 +499,7 @@
     } else {
       $('sTime').value = nowHHMM();
       $('sQty').value = 1;
+      $('stPaid').checked = true;
       $('payUpi').checked = true;
       onSaleBrandChange();
     }
@@ -514,22 +515,26 @@
   $('saleForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = e.currentTarget;
+    $('sCustomer').value = $('sCustomer').value.trim();
     form.classList.add('was-validated');
     if (!form.checkValidity()) return;
     hideErr($('saleError'));
 
     var editing = state.editId;
+    var isPending = $('stPending').checked;
+    var payEl = document.querySelector('input[name="sPay"]:checked');
     var body = {
       date: state.date,
       time: $('sTime').value,
-      customer: $('sCustomer').value.trim(),
+      customer: $('sCustomer').value,
       brand: $('sBrand').value,
       qty: parseInt($('sQty').value, 10),
       rate: parseFloat($('sRate').value),
-      status: document.querySelector('input[name="sStatus"]:checked').value,
-      payment: $('stPending').checked ? '' : document.querySelector('input[name="sPay"]:checked').value,
+      status: isPending ? 'Pending' : 'Paid',
+      payment: isPending ? '' : (payEl ? payEl.value : 'UPI'),
       remarks: $('sRemarks').value.trim()
     };
+    $('saleSubmit').disabled = true;
     var req = editing
       ? api('/api/sales/' + encodeURIComponent(editing), { method: 'PUT', body: body })
       : api('/api/sales', { method: 'POST', body: body });
@@ -539,7 +544,11 @@
       saleModal.hide();
       toast(editing ? 'Sale updated' : 'Sale added');
       return load();
-    }).catch(function (err) { showErr($('saleError'), err.message); });
+    }).catch(function (err) {
+      showErr($('saleError'), err.message);
+    }).finally(function () {
+      $('saleSubmit').disabled = false;
+    });
   });
 
   /* ------------------------------------------------------------------
