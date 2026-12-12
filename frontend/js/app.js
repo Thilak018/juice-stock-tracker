@@ -355,7 +355,7 @@
     var maxAvail = Math.max(st.closing, 1);
     $('qsBrand').textContent = st.brand;
     $('qsRate').textContent = moneyTight(st.rate) + ' / bottle';
-    $('qsQty').value = 1;
+    $('qsQty').value = '1';
     $('qsQty').max = maxAvail;
     $('qsQtyFeedback').textContent = 'Enter qty between 1 and ' + maxAvail + '.';
     $('qsCustomer').value = '';
@@ -377,6 +377,7 @@
     var form = e.currentTarget;
     hideErr($('qsError'));
     $('qsCustomer').value = $('qsCustomer').value.trim();
+    if ($('qsQty').value.trim() === '') $('qsQty').value = '1';
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
       (!($('qsCustomer').checkValidity()) ? $('qsCustomer') : $('qsQty')).focus();
