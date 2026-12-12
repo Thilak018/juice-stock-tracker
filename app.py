@@ -686,7 +686,7 @@ def assets_js(name):
 
 
 # --------------------------------------------------------------------------
-# Seed data
+# Database init (indexes + admin user only — no demo data)
 # --------------------------------------------------------------------------
 def seed():
     users.create_index("username", unique=True)
@@ -697,7 +697,6 @@ def seed():
     admin_user = (os.environ.get("ADMIN_USERNAME") or "cuenconsolearena@gmail.com").strip()
     admin_pw = os.environ.get("ADMIN_PASSWORD") or "Arena@cnc"
 
-    first_run = users.count_documents({}) == 0  # sample data only on a brand-new database
     existing = users.find_one({"username": admin_user})
     if not existing:
         users.insert_one({"username": admin_user, "name": "Arena Admin", "hash": generate_password_hash(admin_pw)})
@@ -705,35 +704,6 @@ def seed():
     elif os.environ.get("ADMIN_PASSWORD"):
         users.update_one({"username": admin_user}, {"$set": {"hash": generate_password_hash(admin_pw)}})
         print(f"Updated password for user '{admin_user}'.")
-
-    if first_run and products.count_documents({}) == 0:
-        products.insert_many([
-            {"name": "Maaza", "rate": 80, "cost": 55, "lowStock": 10, "initialStock": 20},
-            {"name": "Slice", "rate": 80, "cost": 55, "lowStock": 10, "initialStock": 5},
-            {"name": "Frooti", "rate": 90, "cost": 62, "lowStock": 10, "initialStock": 15},
-            {"name": "Real Apple", "rate": 80, "cost": 55, "lowStock": 10, "initialStock": 10},
-        ])
-        if os.environ.get("SEED_DEMO", "true").lower() != "false":
-            seed_demo()
-
-
-def seed_demo():
-    today = today_iso()
-    rows = [
-        ("09:15", "Rahul Kumar", "Maaza", 2, 80, "UPI", 55),
-        ("10:30", "Priya Sharma", "Slice", 3, 80, "Cash", 55),
-        ("11:45", "Manoj Shetty", "Frooti", 2, 90, "UPI", 62),
-        ("13:20", "Sneha Nair", "Real Apple", 1, 80, "Cash", 55),
-        ("15:10", "Rohan D'Souza", "Maaza", 4, 80, "UPI", 55),
-        ("17:00", "Akash Rao", "Slice", 5, 80, "Cash", 55),
-        ("18:30", "Divya K.", "Frooti", 3, 90, "UPI", 62),
-    ]
-    for i, (t, cust, brand, qty, rate, pay, cost) in enumerate(rows):
-        sales.insert_one({"date": today, "time": t, "customer": cust, "brand": brand, "qty": qty,
-                          "rate": rate, "amount": qty * rate, "payment": pay, "cost": cost,
-                          "remarks": "", "createdAt": time.time() + i})
-    for brand, qty in (("Maaza", 10), ("Slice", 10), ("Frooti", 10), ("Real Apple", 5)):
-        purchases.insert_one({"date": today, "brand": brand, "qty": qty, "createdAt": time.time()})
 
 
 def init_db():
