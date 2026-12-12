@@ -24,6 +24,7 @@
     var show = passInput.type === 'password';
     passInput.type = show ? 'text' : 'password';
     toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    toggle.textContent = show ? 'Hide' : 'Show';
   });
 
   form.addEventListener('submit', function (e) {

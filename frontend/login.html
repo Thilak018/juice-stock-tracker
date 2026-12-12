@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,13 +11,14 @@
   <main class="login-wrap container">
     <div class="row justify-content-center">
       <div class="col-11 col-sm-8 col-md-6 col-lg-4">
-        <div class="login-card panel-neon p-4 p-md-5">
+        <div class="login-card panel-neon">
           <div class="text-center mb-4">
-            <div class="login-emoji" aria-hidden="true">🍹</div>
-            <h1 class="brand-title h3 mb-0">CUE N CONSOLE</h1>
-            <div class="brand-arena">ARENA</div>
-            <p class="text-gold fw-semibold mt-2 mb-0">Juice Stock &amp; Sales Tracker</p>
-            <small class="text-muted-soft">Track • Manage • Grow</small>
+            <div class="login-brand">
+              <span class="brand-mark" aria-hidden="true"></span>
+              <span class="brand-name">Cue N Console Arena</span>
+            </div>
+            <h1 class="login-title">Juice Stock &amp; Sales</h1>
+            <p class="login-sub">Sign in to continue</p>
           </div>
 
           <div id="loginError" class="alert alert-danger py-2 d-none" role="alert"></div>
@@ -32,16 +33,16 @@
               <label for="password" class="form-label">Password</label>
               <div class="input-group has-validation">
                 <input type="password" class="form-control" id="password" autocomplete="current-password" required>
-                <button class="btn btn-outline-light" type="button" id="togglePw" aria-label="Show password">👁</button>
+                <button class="btn btn-ghost" type="button" id="togglePw" aria-label="Show password">Show</button>
                 <div class="invalid-feedback">Please enter your password.</div>
               </div>
             </div>
-            <button type="submit" class="btn btn-gold w-100 fw-bold" id="loginBtn">
-              <span class="spinner-border spinner-border-sm d-none me-2" id="loginSpin"></span>Login
+            <button type="submit" class="btn btn-gold w-100" id="loginBtn">
+              <span class="spinner-border spinner-border-sm d-none me-2" id="loginSpin"></span>Sign in
             </button>
           </form>
         </div>
-        <p class="text-center text-muted-soft small mt-3">Keep your juice stock well managed for more happy customers!</p>
+        <p class="text-center text-muted-soft small mt-3">Track &bull; Manage &bull; Grow</p>
       </div>
     </div>
   </main>

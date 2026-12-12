@@ -136,12 +136,12 @@
 
   function statusBadge(sale) {
     var pending = sale.status === 'Pending';
-    return el('span', { cls: 'status-pill ' + (pending ? 'status-out' : 'status-ok'), text: pending ? '⏳ Pending' : '✔ Paid' });
+    return el('span', { cls: 'status-pill ' + (pending ? 'status-out' : 'status-ok'), text: pending ? 'Pending' : 'Paid' });
   }
 
   function payButton(sale) {
     return el('button', {
-      cls: 'btn-act btn-pay', text: '💰', attrs: { title: 'Collect payment', 'aria-label': 'Collect payment from ' + sale.customer },
+      cls: 'btn-act btn-pay', text: 'Collect', attrs: { title: 'Collect payment', 'aria-label': 'Collect payment from ' + sale.customer },
       on: { click: function () { openPayModal([sale.id], sale.customer, sale.amount); } }
     });
   }
@@ -153,7 +153,7 @@
     clear(body);
 
     if (!list.length) {
-      var msg = filtered ? 'No sales match your filter.' : 'No sales recorded for this date. Click “Add Sale” or use Quick Sell.';
+      var msg = filtered ? 'No sales match your filter.' : 'No sales recorded for this date. Use Add sale or Quick sell.';
       body.appendChild(el('tr', { cls: 'empty-row' }, el('td', { text: msg, attrs: { colspan: '12' } })));
     }
 
@@ -166,11 +166,11 @@
       else upi += sale.amount;
 
       var edit = el('button', {
-        cls: 'btn-act btn-edit', text: '✏', attrs: { title: 'Edit sale', 'aria-label': 'Edit sale ' + (i + 1) },
+        cls: 'btn-act btn-edit', text: 'Edit', attrs: { title: 'Edit sale', 'aria-label': 'Edit sale ' + (i + 1) },
         on: { click: function () { openSaleModal(sale); } }
       });
       var del = el('button', {
-        cls: 'btn-act btn-del', text: '🗑', attrs: { title: 'Delete sale', 'aria-label': 'Delete sale ' + (i + 1) },
+        cls: 'btn-act btn-del', text: 'Delete', attrs: { title: 'Delete sale', 'aria-label': 'Delete sale ' + (i + 1) },
         on: { click: function () { deleteSale(sale); } }
       });
 
@@ -181,8 +181,8 @@
       var pendingCell = isPending
         ? el('td', { cls: 'text-end' },
             el('button', {
-              cls: 'btn btn-sm btn-outline-danger btn-pending-pay btn-press py-0 px-2',
-              text: '₹ ' + Number(sale.amount).toLocaleString('en-IN') + ' 💰',
+              cls: 'btn btn-sm btn-pending-pay btn-press py-0 px-2',
+              text: '₹ ' + Number(sale.amount).toLocaleString('en-IN') + ' · Collect',
               attrs: { title: 'Click to collect payment from ' + sale.customer },
               on: { click: function () { openPayModal([sale.id], sale.customer, sale.amount); } }
             })
@@ -221,108 +221,9 @@
     // payment filter button styles
     Array.prototype.forEach.call($('payFilter').querySelectorAll('button'), function (b) {
       var active = b.getAttribute('data-filter') === state.filter;
-      var f = b.getAttribute('data-filter');
-      var outline = f === 'Cash' ? 'btn-outline-warning' : (f === 'UPI' ? 'btn-outline-primary' : (f === 'Paid' ? 'btn-outline-success' : (f === 'Pending' ? 'btn-outline-danger' : 'btn-outline-light')));
-      var solid = f === 'Cash' ? 'btn-warning' : (f === 'UPI' ? 'btn-primary' : (f === 'Paid' ? 'btn-success' : (f === 'Pending' ? 'btn-danger' : 'btn-light')));
-      b.className = 'btn btn-sm btn-press ' + (active ? solid : outline);
+      b.className = 'btn btn-sm btn-press' + (active ? ' active' : '');
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-  }
-
-  function renderStock(list) {
-    if (!$('stockBody')) return;
-    var body = $('stockBody');
-    clear(body);
-    list.forEach(function (st) {
-      var cls = st.status === 'OK' ? 'status-ok' : (st.status === 'LOW' ? 'status-low' : 'status-out');
-      var label = st.status === 'OK' ? '✔ OK' : (st.status === 'LOW' ? '⚠ Low' : '✖ Out');
-
-      // Visual progress ratio based on opening + purchased vs closing
-      var maxRef = Math.max(st.opening + st.purchased, st.closing, 1);
-      var pct = Math.min(100, Math.max(0, Math.round((st.closing / maxRef) * 100)));
-      var barColor = st.status === 'OK' ? '#10b981' : (st.status === 'LOW' ? '#f59e0b' : '#ef4444');
-
-      // Brand cell with glowing dot and crisp label
-      var brandDot = el('span', { cls: 'stock-brand-dot' });
-      var brandName = el('span', { cls: 'stock-brand-name', text: st.brand });
-      var brandCell = el('td', { cls: 'text-start text-nowrap' }, brandDot, brandName);
-
-      // Closing cell with number and mini progress bar
-      var closingNum = el('div', { cls: 'stock-closing-num', text: st.closing });
-      var miniBar = el('div', { cls: 'stock-mini-bar-track' },
-        el('div', { cls: 'stock-mini-bar-fill', attrs: { style: 'width:' + pct + '%; background:' + barColor } })
-      );
-      var closingCell = el('td', { cls: 'text-center' }, closingNum, miniBar);
-
-      var tr = el('tr', {
-        cls: 'stock-row',
-        attrs: { title: 'Click to filter sales by ' + st.brand },
-        on: {
-          click: function () {
-            $('searchBox').value = st.brand;
-            state.query = st.brand;
-            renderSales();
-            toast('Filtered sales table for ' + st.brand, 'info');
-            $('salesTable').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
-      },
-        brandCell,
-        el('td', { cls: 'text-center stock-num text-white', text: st.opening }),
-        el('td', { cls: 'text-center stock-num text-white', text: st.purchased }),
-        el('td', { cls: 'text-center stock-num text-white', text: st.sold }),
-        closingCell,
-        el('td', { cls: 'text-center' }, el('span', { cls: 'status-pill ' + cls, text: label }))
-      );
-      body.appendChild(tr);
-    });
-    if (!list.length) body.appendChild(el('tr', {}, el('td', { text: 'No brands yet', attrs: { colspan: '6' } })));
-  }
-
-  function renderPayment(s) {
-    if (!$('pie')) return;
-    s = s || {};
-    var cash = s.cash || 0;
-    var upi = s.upi || 0;
-    var total = cash + upi;
-    var pie = $('pie');
-    var upiPct = total ? Math.round((upi / total) * 100) : 0;
-    var cashPct = total ? 100 - upiPct : 0;
-    pie.style.background = total
-      ? 'conic-gradient(#1e90ff 0 ' + upiPct + '%, #ff8c00 ' + upiPct + '% 100%)'
-      : '#25335c';
-    placeLabel($('pieUpi'), upiPct, 0, upiPct);
-    placeLabel($('pieCash'), cashPct, upiPct, 100);
-    $('lgUpi').textContent = moneyTight(upi);
-    $('lgCash').textContent = moneyTight(cash);
-  }
-
-  function placeLabel(node, pct, from, to) {
-    if (pct < 6) { node.textContent = ''; return; }
-    node.textContent = pct + '%';
-    var mid = ((from + to) / 2) / 100 * 2 * Math.PI;
-    var r = 40;
-    node.style.left = (50 + r * Math.sin(mid) - 8) + '%';
-    node.style.top = (50 - r * Math.cos(mid) - 6) + '%';
-  }
-
-  function renderAlerts(list) {
-    if (!$('alertsBox')) return;
-    var box = $('alertsBox');
-    clear(box);
-    list.forEach(function (a) {
-      var restock = a.type === 'danger' && a.brand
-        ? el('button', {
-            cls: 'btn btn-sm btn-warning btn-restock btn-press', text: '＋ Restock',
-            attrs: { title: 'Restock ' + a.brand },
-            on: { click: function () { openRestockModal(a.brand); } }
-          })
-        : null;
-      box.appendChild(el('div', { cls: 'alert-item ' + a.type },
-        el('span', { text: (a.type === 'danger' ? '⚠ ' : 'ℹ ') + a.message }),
-        el('span', { cls: 'd-flex align-items-center gap-2' }, restock, el('span', { cls: 'alert-badge', text: a.label }))));
-    });
-    if (!list.length) box.appendChild(el('div', { cls: 'text-muted-soft', text: 'No alerts.' }));
   }
 
   function renderPending(p, s) {
@@ -332,14 +233,14 @@
     setValue($('cPending'), money(p.total || 0));
     $('cPendingSub').textContent = p.count
       ? p.count + ' sale' + (p.count === 1 ? '' : 's') + ' • ' + p.customers.length + ' customer' + (p.customers.length === 1 ? '' : 's')
-      : 'All clear 🎉';
+      : 'All clear';
     $('pendingBadge').textContent = p.customers.length;
     $('recoveredNote').textContent = s.recovered
       ? 'Collected on this date from older dues: ' + money(s.recovered) : '';
     var body = $('pendingBody');
     clear(body);
     if (!p.customers.length) {
-      body.appendChild(el('tr', { cls: 'empty-row' }, el('td', { text: 'No pending payments. 🎉', attrs: { colspan: '6' } })));
+      body.appendChild(el('tr', { cls: 'empty-row' }, el('td', { text: 'No pending payments.', attrs: { colspan: '6' } })));
       return;
     }
     p.customers.forEach(function (c) {
@@ -350,7 +251,7 @@
         el('td', { cls: 'fw-semibold text-white', text: displayDate(c.since) }),
         el('td', { cls: 'text-end cust-due fw-bold text-white', text: Number(c.amount).toLocaleString('en-IN') }),
         el('td', { cls: 'text-end' }, el('button', {
-          cls: 'btn btn-sm btn-success btn-press fw-bold', text: '💰 Collect', attrs: { type: 'button' },
+          cls: 'btn btn-sm btn-gold btn-press', text: 'Collect', attrs: { type: 'button' },
           on: { click: function () { openPayModal(c.ids, c.customer + ' (' + c.count + ' sale' + (c.count === 1 ? '' : 's') + ')', c.amount); } }
         }))));
     });
@@ -399,17 +300,17 @@
   /* ------------------------------------------------------------------
    * Data loading
    * ------------------------------------------------------------------ */
+  var loadSeq = 0;
   function load() {
+    var seq = ++loadSeq;
     return api('/api/dashboard?date=' + encodeURIComponent(state.date)).then(function (d) {
+      if (seq !== loadSeq) return; // a newer request is already in flight
       d = d || {};
       state.stock = d.stock || [];
       state.sales = d.sales || [];
       state.summary = d.summary || {};
       renderSummary(d.summary, d.date || state.date);
       renderSales();
-      renderStock(d.stock || []);
-      renderPayment(d.summary);
-      renderAlerts(d.alerts || []);
       renderQuickSell(d.stock || []);
       renderPending(d.pending, d.summary);
     }).catch(function (e) { toast(e.message, 'danger'); });
@@ -448,11 +349,11 @@
     if (isPending) {
       $('qsCustomerLabel').textContent = 'Customer Name * (Required for credit)';
       $('qsHint').textContent = 'Enter the customer name who will pay later.';
-      $('qsTitle').textContent = '⏳ Pay Later (Credit) — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
+      $('qsTitle').textContent = 'Pay later (credit) — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
     } else {
       $('qsCustomerLabel').textContent = 'Customer Name';
       $('qsHint').textContent = 'Enter customer name (or leave as Walk-in).';
-      $('qsTitle').textContent = '⚡ Quick Sell (' + mode + ') — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
+      $('qsTitle').textContent = 'Quick sell (' + mode + ') — ' + (qsCurrentStock ? qsCurrentStock.brand : '');
     }
     updateQuickSellTotal();
   }
@@ -786,7 +687,7 @@
     var val = $('delBrandSelect').value;
     var st = currentStock(val);
     if (st) {
-      $('delBrandWarning').textContent = '⚠️ Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') + ' (' + st.status + ')';
+      $('delBrandWarning').textContent = 'Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') + ' (' + st.status + ')';
     } else {
       $('delBrandWarning').textContent = '';
     }
@@ -845,9 +746,9 @@
   $('btnRefresh').addEventListener('click', function () {
     var icon = $('btnRefresh');
     icon.disabled = true;
-    icon.firstChild.nodeValue = '⏳ Refreshing…';
+    icon.textContent = 'Refreshing…';
     load().then(function () {
-      icon.firstChild.nodeValue = '🔄 Refresh';
+      icon.textContent = 'Refresh';
       icon.disabled = false;
       toast('Data refreshed', 'info');
     });

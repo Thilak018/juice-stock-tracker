@@ -5,13 +5,14 @@ import os
 import re
 import secrets
 import time
-from datetime import date as date_cls, datetime
+from datetime import date as date_cls, datetime, timedelta, timezone
 from functools import wraps
 
 from bson import ObjectId
 from bson.errors import InvalidId
 from flask import Flask, jsonify, request, send_from_directory, session, redirect, Response
 from pymongo import ASCENDING, MongoClient
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -38,9 +39,12 @@ def load_secret_key():
 
 
 app = Flask(__name__, static_folder=None)
+# Render (and most hosts) sit behind a proxy: trust it so request.remote_addr is the real client
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config.update(
     SECRET_KEY=load_secret_key(),
     SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),
     SESSION_COOKIE_SAMESITE="Strict",
     PERMANENT_SESSION_LIFETIME=8 * 60 * 60,
     MAX_CONTENT_LENGTH=64 * 1024,
@@ -49,6 +53,13 @@ app.config.update(
 client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
 db = client[MONGO_DB]
 users, products, sales, purchases = db.users, db.products, db.sales, db.purchases
+
+IST = timezone(timedelta(hours=5, minutes=30))  # the shop runs on Indian time; servers run on UTC
+
+
+def today_iso():
+    return datetime.now(IST).date().isoformat()
+
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
@@ -282,6 +293,26 @@ def stock_for(day):
 # --------------------------------------------------------------------------
 # API
 # --------------------------------------------------------------------------
+def available_stock(prod, day, exclude_id=None):
+    """Most bottles of this brand that can be sold on `day` without the stock going
+    negative on `day` or on any later date (so back-dated sales cannot break later days)."""
+    name = prod["name"]
+    moves = {}
+    for p in purchases.find({"brand": name}, {"date": 1, "qty": 1}):
+        moves[p["date"]] = moves.get(p["date"], 0) + p["qty"]
+    for d in sales.find({"brand": name}, {"date": 1, "qty": 1}):
+        if exclude_id is not None and d["_id"] == exclude_id:
+            continue
+        moves[d["date"]] = moves.get(d["date"], 0) - d["qty"]
+    balance = prod.get("initialStock", 0)
+    lowest = None
+    for d in sorted(set(moves) | {day}):
+        balance += moves.get(d, 0)
+        if d >= day:
+            lowest = balance if lowest is None else min(lowest, balance)
+    return lowest
+
+
 def pending_summary():
     """All unpaid sales (any date) grouped by customer."""
     groups = {}
@@ -305,7 +336,7 @@ def pending_summary():
 @app.get("/api/dashboard")
 @login_required
 def api_dashboard():
-    day = valid_date(request.args.get("date") or date_cls.today().isoformat())
+    day = valid_date(request.args.get("date") or today_iso())
     stock = stock_for(day)
 
     sale_docs = list(sales.find({"date": day}).sort([("time", ASCENDING), ("createdAt", ASCENDING)]))
@@ -368,8 +399,8 @@ def parse_sale(data, exclude_id=None):
     if qty < 1:
         raise ApiError("Quantity must be at least 1")
     rate = number(data, "rate", "Rate")
-    if rate < 0:
-        raise ApiError("Rate cannot be negative")
+    if rate < 0 or rate > 1_000_000:
+        raise ApiError("Rate must be between 0 and 1,000,000")
     status = s(data, "status") or "Paid"
     if status not in ("Paid", "Pending"):
         raise ApiError("Status must be Paid or Pending")
@@ -387,16 +418,13 @@ def parse_sale(data, exclude_id=None):
         raise ApiError("Unknown juice brand")
 
     old = None
-    extra = 0  # bottles of this very sale already counted as sold
     if exclude_id is not None:
         old = sales.find_one({"_id": exclude_id})
         if not old:
             raise ApiError("Sale not found", 404)
-        if old["date"] == day and old["brand"] == brand:
-            extra = old["qty"]
-    for st in stock_for(day):
-        if st["brand"] == brand and qty > st["closing"] + extra:
-            raise ApiError(f"Only {st['closing'] + extra} bottle(s) of {brand} in stock on this date")
+    avail = available_stock(prod, day, exclude_id)
+    if qty > avail:
+        raise ApiError(f"Not enough stock: only {max(avail, 0)} bottle(s) of {brand} available for this date")
 
     cost = old["cost"] if old and old["brand"] == brand else prod.get("cost", 0)
     return {
@@ -429,7 +457,7 @@ def api_edit_sale(sale_id):
     ops = {"$set": fields}
     if fields["status"] == "Paid":
         if old.get("status", "Paid") == "Pending":
-            fields["paidDate"] = date_cls.today().isoformat()  # settled now
+            fields["paidDate"] = today_iso()  # settled now
         elif "paidDate" not in old:
             fields["paidDate"] = fields["date"]
     else:
@@ -455,7 +483,7 @@ def api_pay_sales():
         raise ApiError("Invalid sale id")
     res = sales.update_many(
         {"_id": {"$in": oids}, "status": "Pending"},
-        {"$set": {"status": "Paid", "payment": payment, "paidDate": date_cls.today().isoformat()}})
+        {"$set": {"status": "Paid", "payment": payment, "paidDate": today_iso()}})
     if res.modified_count == 0:
         raise ApiError("Nothing to collect (already paid?)", 404)
     return jsonify(updated=res.modified_count)
@@ -464,7 +492,7 @@ def api_pay_sales():
 @app.get("/api/export-csv")
 @login_required
 def api_export_csv():
-    day = valid_date(request.args.get("date") or date_cls.today().isoformat())
+    day = valid_date(request.args.get("date") or today_iso())
     sale_docs = list(sales.find({"date": day}).sort([("time", ASCENDING), ("createdAt", ASCENDING)]))
     
     output = io.StringIO()
@@ -553,7 +581,12 @@ def api_save_product():
         initial = whole(data, "initialStock", "Opening stock") if "initialStock" in data else 0
         if initial < 0:
             raise ApiError("Opening stock cannot be negative")
-        products.insert_one({"name": name, "rate": rate, "cost": cost, "lowStock": low, "initialStock": initial})
+        # a brand that was deleted earlier may still have old sales/purchases: cancel them out so
+        # the stock you type here is exactly what you have now
+        bought = sum(x["qty"] for x in purchases.find({"brand": name}, {"qty": 1}))
+        sold = sum(x["qty"] for x in sales.find({"brand": name}, {"qty": 1}))
+        products.insert_one({"name": name, "rate": rate, "cost": cost, "lowStock": low,
+                             "initialStock": initial + sold - bought})
     return jsonify(ok=True), 201
 
 
@@ -564,6 +597,9 @@ def api_delete_product(name):
     prod = products.find_one({"name": name})
     if not prod:
         raise ApiError("Brand not found", 404)
+    owed = sales.count_documents({"brand": name, "status": "Pending"})
+    if owed:
+        raise ApiError(f"Cannot delete {name}: {owed} unpaid sale(s) still use this brand. Collect them first.")
     products.delete_one({"name": name})
     return jsonify(ok=True)
 
@@ -629,7 +665,7 @@ def seed():
 
 
 def seed_demo():
-    today = date_cls.today().isoformat()
+    today = today_iso()
     rows = [
         ("09:15", "Rahul Kumar", "Maaza", 2, 80, "UPI", 55),
         ("10:30", "Priya Sharma", "Slice", 3, 80, "Cash", 55),

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,118 +8,103 @@
   <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-  <!-- Header -->
-  <header class="app-header py-3 px-3 px-md-4">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="d-flex align-items-center gap-3">
-        <div class="fs-1" aria-hidden="true">🎱</div>
-        <div>
-          <div class="brand-title">CUE N CONSOLE</div>
-          <div class="brand-arena">ARENA</div>
-          <small class="text-muted-soft">Play • Enjoy • Chill</small>
-        </div>
-        <div class="header-divider d-none d-md-block"></div>
-        <div class="d-none d-md-block">
-          <div class="tracker-title">Juice Stock &amp;<br>Sales Tracker</div>
-          <small class="text-muted-soft">Track • Manage • Grow</small>
-        </div>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="container-xxl d-flex align-items-center justify-content-between gap-3">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Cue N Console Arena</span>
       </div>
       <div class="d-flex align-items-center gap-3">
-        <span class="fresh-tag text-gold d-none d-lg-inline">Fresh Juice Always!</span>
-        <span class="text-muted-soft small">👤 <span id="userName">…</span></span>
-        <button class="btn btn-outline-light btn-sm" id="logoutBtn">Logout</button>
+        <span class="user-chip"><span class="user-dot" aria-hidden="true"></span><span id="userName">…</span></span>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">Logout</button>
       </div>
     </div>
-    <div class="d-md-none mt-2 tracker-title">Juice Stock &amp; Sales Tracker</div>
   </header>
 
-  <main class="container-fluid px-3 px-md-4 py-3">
-    <!-- Summary cards -->
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-md-4 col-xl">
+  <main class="container-xxl py-4">
+    <!-- Hero -->
+    <section class="hero mb-4">
+      <div class="hero-copy">
+        <p class="eyebrow">Juice stock &amp; sales</p>
+        <h1 class="hero-title">Every bottle,<br>every rupee, tracked.</h1>
+        <p class="hero-sub">Record sales in one tap, keep an eye on stock and collect pending payments &mdash; all for the day you pick.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4 no-print">
+          <button class="btn btn-gold btn-press" id="btnAddSale">Add sale</button>
+          <button class="btn btn-ghost btn-press" id="btnRestock">Restock</button>
+          <button class="btn btn-ghost btn-press" id="btnBrand">Add / edit brand</button>
+          <button class="btn btn-ghost btn-ghost-danger btn-press" id="btnDeleteBrand">Delete brand</button>
+        </div>
+      </div>
+      <div class="hero-side">
         <div class="stat-card stat-date">
-          <div class="icon" aria-hidden="true">📅</div>
-          <div class="w-100">
-            <div class="label">Date <span id="weekday" class="text-muted-soft"></span></div>
-            <input type="date" id="dateInput" class="form-control form-control-sm" aria-label="Select date">
-          </div>
+          <div class="label">Date <span id="weekday"></span></div>
+          <input type="date" id="dateInput" class="form-control" aria-label="Select date">
+          <button class="btn btn-ghost btn-sm btn-press mt-2" id="btnToday" title="Jump to today">Today</button>
         </div>
       </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-sales">
-          <div class="icon" aria-hidden="true">🛒</div>
-          <div><div class="label">Total Sales</div><div class="value" id="cTotalSales">0</div><div class="sub">Bottles</div></div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-collection">
-          <div class="icon" aria-hidden="true">₹</div>
-          <div><div class="label">Total Collection</div><div class="value" id="cCollection">₹ 0</div>
-            <div class="sub" id="cSplit">Cash: ₹0 | UPI: ₹0</div></div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-opening">
-          <div class="icon" aria-hidden="true">📦</div>
-          <div><div class="label">Opening Stock</div><div class="value" id="cOpening">0</div></div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-closing">
-          <div class="icon" aria-hidden="true">✅</div>
-          <div><div class="label">Closing Stock</div><div class="value" id="cClosing">0</div></div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-profit">
-          <div class="icon" aria-hidden="true">📈</div>
-          <div><div class="label">Profit</div><div class="value" id="cProfit">₹ 0</div></div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 col-xl">
-        <div class="stat-card stat-pending" id="pendingCard" role="button" tabindex="0" title="Click to see pending payments">
-          <div class="icon" aria-hidden="true">⏳</div>
-          <div><div class="label">Pending</div><div class="value" id="cPending">₹ 0</div><div class="sub" id="cPendingSub">No dues</div></div>
-        </div>
-      </div>
-    </div>
+    </section>
 
-    <!-- Toolbar -->
-    <div class="d-flex flex-wrap gap-2 align-items-center mb-3 no-print">
-      <button class="btn btn-gold fw-bold btn-press" id="btnAddSale">＋ Add Sale</button>
-      <button class="btn btn-outline-light btn-press" id="btnRestock">📦 Restock</button>
-      <button class="btn btn-outline-light btn-press" id="btnBrand">🍊 Add / Edit Brand</button>
-      <button class="btn btn-outline-danger btn-press" id="btnDeleteBrand">🗑 Delete Brand</button>
-      <span class="toolbar-sep d-none d-md-inline-block"></span>
-      <button class="btn btn-outline-info btn-press" id="btnToday" title="Jump to today">📅 Today</button>
-      <span class="toolbar-sep d-none d-md-inline-block"></span>
-      <button class="btn btn-outline-light btn-press" id="btnRefresh" title="Reload data">🔄 Refresh</button>
-      <button class="btn btn-outline-success btn-press" id="btnCsv" title="Download sales as CSV">⬇ Export CSV</button>
-    </div>
+    <!-- Summary -->
+    <section class="stats mb-4" aria-label="Summary">
+      <div class="stat-card stat-sales">
+        <div class="label">Total sales</div>
+        <div class="value" id="cTotalSales">0</div>
+        <div class="sub">bottles sold</div>
+      </div>
+      <div class="stat-card stat-collection">
+        <div class="label">Collection</div>
+        <div class="value" id="cCollection">₹ 0</div>
+        <div class="sub" id="cSplit">Cash: ₹0 | UPI: ₹0</div>
+      </div>
+      <div class="stat-card stat-opening">
+        <div class="label">Opening stock</div>
+        <div class="value" id="cOpening">0</div>
+        <div class="sub">bottles</div>
+      </div>
+      <div class="stat-card stat-closing">
+        <div class="label">Closing stock</div>
+        <div class="value" id="cClosing">0</div>
+        <div class="sub">bottles</div>
+      </div>
+      <div class="stat-card stat-profit">
+        <div class="label">Profit</div>
+        <div class="value" id="cProfit">₹ 0</div>
+        <div class="sub">on this date's sales</div>
+      </div>
+      <div class="stat-card stat-pending" id="pendingCard" role="button" tabindex="0" title="Click to see pending payments">
+        <div class="label">Pending</div>
+        <div class="value" id="cPending">₹ 0</div>
+        <div class="sub" id="cPendingSub">No dues</div>
+      </div>
+    </section>
 
     <!-- Quick sell -->
-    <section class="panel-neon p-3 mb-3 no-print">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-        <h2 class="section-title mb-0">⚡ Quick Sell</h2>
-        <small class="text-muted-soft">One tap = 1 bottle at the default rate, customer “Walk-in”</small>
+    <section class="panel-neon p-3 p-md-4 mb-4 no-print">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 class="section-title mb-0">Quick sell</h2>
+        <small class="text-muted-soft">Pick a brand and how it is paid. Customer defaults to &ldquo;Walk-in&rdquo;.</small>
       </div>
-      <div class="row g-2" id="quickSell"></div>
+      <div class="row g-3" id="quickSell"></div>
     </section>
 
     <!-- Sales table -->
-    <section class="panel-neon p-2 mb-3">
-      <div class="d-flex flex-wrap gap-2 align-items-center p-2 no-print">
-        <div class="btn-group" role="group" aria-label="Filter by payment mode" id="payFilter">
-          <button type="button" class="btn btn-sm btn-light btn-press" data-filter="All">All</button>
-          <button type="button" class="btn btn-sm btn-outline-warning btn-press" data-filter="Cash">Cash</button>
-          <button type="button" class="btn btn-sm btn-outline-primary btn-press" data-filter="UPI">UPI</button>
-          <button type="button" class="btn btn-sm btn-outline-success btn-press" data-filter="Paid">✔ Paid</button>
-          <button type="button" class="btn btn-sm btn-outline-danger btn-press" data-filter="Pending">⏳ Pending</button>
+    <section class="panel-neon p-3 p-md-4 mb-4">
+      <div class="d-flex flex-wrap gap-2 align-items-center mb-3 no-print">
+        <h2 class="section-title mb-0 me-2">Sales</h2>
+        <div class="btn-group" role="group" aria-label="Filter sales" id="payFilter">
+          <button type="button" class="btn btn-sm btn-press" data-filter="All">All</button>
+          <button type="button" class="btn btn-sm btn-press" data-filter="Cash">Cash</button>
+          <button type="button" class="btn btn-sm btn-press" data-filter="UPI">UPI</button>
+          <button type="button" class="btn btn-sm btn-press" data-filter="Paid">Paid</button>
+          <button type="button" class="btn btn-sm btn-press" data-filter="Pending">Pending</button>
         </div>
         <input type="search" class="form-control form-control-sm search-box" id="searchBox"
-               placeholder="🔍 Search customer, brand, remarks…" aria-label="Search sales">
-        <button type="button" class="btn btn-sm btn-outline-light btn-press d-none" id="btnClearFilter">✖ Clear</button>
+               placeholder="Search customer, brand, remarks" aria-label="Search sales">
+        <button type="button" class="btn btn-ghost btn-sm btn-press d-none" id="btnClearFilter">Clear</button>
         <small class="text-muted-soft ms-auto" id="filterInfo"></small>
+        <button class="btn btn-ghost btn-sm btn-press" id="btnRefresh" title="Reload data">Refresh</button>
+        <button class="btn btn-ghost btn-sm btn-press" id="btnCsv" title="Download sales as CSV">Export CSV</button>
       </div>
       <div class="table-responsive">
         <table class="table table-neon table-sales align-middle" id="salesTable">
@@ -127,14 +112,14 @@
             <tr>
               <th>#</th>
               <th>Time</th>
-              <th>Customer Name</th>
-              <th>Juice Brand / Flavour</th>
+              <th>Customer</th>
+              <th>Brand</th>
               <th class="text-end">Qty</th>
               <th class="text-end">Rate (₹)</th>
               <th class="text-end">Total (₹)</th>
-              <th class="text-center">Payment Mode</th>
-              <th class="text-end text-success">Paid (₹)</th>
-              <th class="text-end text-danger">Pending (₹)</th>
+              <th class="text-center">Mode</th>
+              <th class="text-end">Paid (₹)</th>
+              <th class="text-end">Pending (₹)</th>
               <th>Remarks</th>
               <th></th>
             </tr>
@@ -146,8 +131,8 @@
               <td class="text-end" id="fQty">0</td><td></td>
               <td class="text-end" id="fAmount">₹ 0</td>
               <td class="small-note text-center" id="fSplit"></td>
-              <td class="text-end text-success fw-bold" id="fPaid">₹ 0</td>
-              <td class="text-end text-danger fw-bold" id="fPending">₹ 0</td>
+              <td class="text-end fw-bold" id="fPaid">₹ 0</td>
+              <td class="text-end fw-bold" id="fPending">₹ 0</td>
               <td></td><td></td>
             </tr>
           </tfoot>
@@ -156,13 +141,13 @@
     </section>
 
     <!-- Pending payments -->
-    <section class="panel-neon p-3 mb-3" id="pendingPanel">
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-        <h2 class="section-title mb-0">⏳ Pending Payments <span class="badge bg-danger ms-1" id="pendingBadge">0</span></h2>
+    <section class="panel-neon p-3 p-md-4 mb-2" id="pendingPanel">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 class="section-title mb-0">Pending payments <span class="count-badge" id="pendingBadge">0</span></h2>
         <small class="text-muted-soft" id="recoveredNote"></small>
       </div>
-      <div class="table-responsive stock-table-container">
-        <table class="table table-neon table-hover table-sm align-middle mb-0">
+      <div class="table-responsive">
+        <table class="table table-neon table-sm align-middle mb-0">
           <thead>
             <tr>
               <th>Customer</th>
@@ -179,8 +164,8 @@
     </section>
   </main>
 
-  <footer class="app-footer text-center py-2 mt-3 px-3">
-    🏆 Keep your juice stock well managed for more happy customers! &nbsp;•&nbsp; Cue N Console Arena
+  <footer class="app-footer text-center py-3 px-3">
+    Cue N Console Arena &nbsp;&middot;&nbsp; Juice Stock &amp; Sales Tracker
   </footer>
 
   <!-- Add Sale modal -->
@@ -208,9 +193,9 @@
             <div class="col-12"><label class="form-label d-block">Payment status</label>
               <div class="btn-group w-100" role="group">
                 <input type="radio" class="btn-check" name="sStatus" id="stPaid" value="Paid" checked>
-                <label class="btn btn-outline-success" for="stPaid">✔ Paid</label>
+                <label class="btn btn-outline-success" for="stPaid">Paid</label>
                 <input type="radio" class="btn-check" name="sStatus" id="stPending" value="Pending">
-                <label class="btn btn-outline-danger" for="stPending">⏳ Pending (pay later)</label>
+                <label class="btn btn-outline-danger" for="stPending">Pending (pay later)</label>
               </div></div>
             <div class="col-12" id="payModeBox"><label class="form-label d-block">Payment mode</label>
               <div class="btn-group w-100" role="group">
@@ -233,7 +218,7 @@
   <div class="modal fade" id="restockModal" tabindex="-1" aria-labelledby="restockTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <form class="modal-content" id="restockForm" novalidate>
-        <div class="modal-header"><h5 class="modal-title" id="restockTitle">Restock (purchase bottles)</h5>
+        <div class="modal-header"><h5 class="modal-title" id="restockTitle">Restock</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
         <div class="modal-body">
           <div class="alert alert-danger py-2 d-none" id="restockError"></div>
@@ -281,7 +266,7 @@
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <form class="modal-content" id="deleteBrandForm" novalidate>
         <div class="modal-header py-2">
-          <h5 class="modal-title fs-6 text-danger" id="delBrandTitle">🗑 Delete Brand</h5>
+          <h5 class="modal-title fs-6 text-danger" id="delBrandTitle">Delete brand</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body py-3">
@@ -306,7 +291,7 @@
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <form class="modal-content" id="quickSellForm" novalidate>
         <div class="modal-header py-2">
-          <h5 class="modal-title fs-6" id="qsTitle">⚡ Quick Sell</h5>
+          <h5 class="modal-title fs-6" id="qsTitle">Quick sell</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body py-3">
@@ -342,7 +327,7 @@
               <input type="radio" class="btn-check" name="qsMode" id="qsModeCash" value="Cash">
               <label class="btn btn-sm btn-outline-warning" for="qsModeCash">Cash</label>
               <input type="radio" class="btn-check" name="qsMode" id="qsModeLater" value="Pending">
-              <label class="btn btn-sm btn-outline-danger" for="qsModeLater">⏳ Later</label>
+              <label class="btn btn-sm btn-outline-danger" for="qsModeLater">Later</label>
             </div>
           </div>
           <div class="mb-2 d-none" id="qsRemarksBox">
