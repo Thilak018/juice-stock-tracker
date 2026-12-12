@@ -634,12 +634,33 @@ def api_edit_product(orig_name):
     })
     if clash:
         raise ApiError(f"Another brand named '{clash['name']}' already exists")
+
+    has_purchased = "purchased" in data and data.get("purchased") is not None and str(data.get("purchased")).strip() != ""
+    if has_purchased:
+        day = valid_date(s(data, "date") or today_iso())
+        purchased_qty = whole(data, "purchased", "Bottles purchased")
+        if purchased_qty < 0:
+            raise ApiError("Bottles purchased cannot be negative")
+        old_purchased = sum(x["qty"] for x in purchases.find({"brand": prod["name"], "date": day}, {"qty": 1}))
+        delta = purchased_qty - old_purchased
+        if delta < 0:
+            avail = available_stock(prod, day)
+            if avail + delta < 0:
+                min_needed = old_purchased - avail
+                raise ApiError(
+                    f"Cannot set bottles purchased to {purchased_qty}: at least {min_needed} bottle(s) are needed to cover existing sales."
+                )
+
     products.update_one({"_id": prod["_id"]}, {"$set": {
         "name": new_name, "rate": rate, "cost": cost, "lowStock": low
     }})
     if new_name != prod["name"]:
         sales.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
         purchases.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
+    if has_purchased:
+        purchases.delete_many({"brand": new_name, "date": day})
+        if purchased_qty > 0:
+            purchases.insert_one({"date": day, "brand": new_name, "qty": purchased_qty, "createdAt": time.time()})
     return jsonify(ok=True)
 
 

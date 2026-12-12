@@ -664,6 +664,23 @@
   /* ------------------------------------------------------------------
    * Edit brand modal
    * ------------------------------------------------------------------ */
+  function updateEditStockPreview() {
+    var orig = $('ebSelect').value;
+    var st = currentStock(orig);
+    if (!st) {
+      $('ebStockInfo').textContent = '';
+      return;
+    }
+    var raw = $('ebPurchased').value;
+    var newPurchased = raw === '' ? st.purchased : (parseInt(raw, 10) || 0);
+    var resulting = st.opening + newPurchased - st.sold;
+    $('ebStockInfo').textContent =
+      'Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') +
+      (newPurchased !== st.purchased
+        ? ' → New stock: ' + resulting + ' bottle' + (resulting === 1 ? '' : 's')
+        : ' • Purchased on ' + displayDate(state.date) + ': ' + st.purchased);
+  }
+
   function fillEditBrandFields() {
     var orig = $('ebSelect').value;
     var p = state.products.filter(function (x) { return x.name === orig; })[0];
@@ -673,15 +690,15 @@
       $('ebCost').value = p.cost;
     }
     var st = currentStock(orig);
-    $('ebStockInfo').textContent = st
-      ? 'Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') + ' (use Restock to add stock)'
-      : '';
+    $('ebPurchased').value = st ? st.purchased : 0;
+    updateEditStockPreview();
   }
 
   $('ebSelect').addEventListener('change', function () {
     hideErr($('editBrandError'));
     fillEditBrandFields();
   });
+  $('ebPurchased').addEventListener('input', updateEditStockPreview);
 
   $('btnEditBrand').addEventListener('click', function () {
     if (!state.stock.length) { toast('No brands to edit. Add a brand first.', 'warning'); return; }
@@ -713,7 +730,9 @@
     var body = {
       name: $('ebName').value,
       rate: parseFloat($('ebRate').value),
-      cost: parseFloat($('ebCost').value)
+      cost: parseFloat($('ebCost').value),
+      date: state.date,
+      purchased: parseInt($('ebPurchased').value || '0', 10)
     };
     $('editBrandSubmit').disabled = true;
     api('/api/products/' + encodeURIComponent(orig), { method: 'PUT', body: body }).then(function () {
