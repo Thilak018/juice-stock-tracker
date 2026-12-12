@@ -371,7 +371,7 @@
     $('qsQty').value = 1;
     $('qsQty').max = Math.max(st.closing, 1);
     $('qsCustomer').value = '';
-    $('qsCustomer').placeholder = mode === 'Pending' ? 'Customer name (required)' : 'Customer name (optional)';
+    $('qsCustomer').placeholder = 'Enter customer name';
 
     if (mode === 'UPI') $('qsModeUpi').checked = true;
     else if (mode === 'Cash') $('qsModeCash').checked = true;
@@ -381,25 +381,23 @@
     quickSellModal.show();
     setTimeout(function () {
       $('qsCustomer').focus();
-      if ($('qsCustomer').value) $('qsCustomer').select();
     }, 250);
   }
 
   $('quickSellForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var form = e.currentTarget;
+    hideErr($('qsError'));
+    $('qsCustomer').value = $('qsCustomer').value.trim();
     form.classList.add('was-validated');
-    if (!form.checkValidity()) return;
-
-    var mode = document.querySelector('input[name="qsMode"]:checked').value;
-    var isPending = mode === 'Pending';
-    var customer = $('qsCustomer').value.trim();
-    if (isPending && !customer) {
-      showErr($('qsError'), 'Customer name is required for pending credit');
+    if (!form.checkValidity()) {
       $('qsCustomer').focus();
       return;
     }
-    if (!customer) customer = 'Walk-in';
+
+    var mode = document.querySelector('input[name="qsMode"]:checked').value;
+    var isPending = mode === 'Pending';
+    var customer = $('qsCustomer').value;
 
     var qty = parseInt($('qsQty').value, 10) || 1;
     var remarks = $('qsRemarks').value.trim() || (isPending ? 'Credit sale' : 'Quick sell');
