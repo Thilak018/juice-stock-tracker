@@ -328,6 +328,20 @@ def available_stock(prod, day, exclude_id=None):
     return lowest
 
 
+def lowest_balance(initial, purchase_rows, sale_rows):
+    """Lowest running stock over time, given opening stock plus (date, qty) purchases and sales."""
+    moves = {}
+    for d, q in purchase_rows:
+        moves[d] = moves.get(d, 0) + q
+    for d, q in sale_rows:
+        moves[d] = moves.get(d, 0) - q
+    balance = lowest = initial
+    for d in sorted(moves):
+        balance += moves[d]
+        lowest = min(lowest, balance)
+    return lowest
+
+
 def pending_summary():
     """All unpaid sales (any date) grouped by customer."""
     groups = {}
@@ -575,7 +589,17 @@ def api_add_purchase():
 @app.get("/api/products")
 @login_required
 def api_products():
-    return jsonify(products=[public(p) for p in products.find().sort("name", ASCENDING)])
+    def sums(collection):
+        return {r["_id"]: r["q"] for r in collection.aggregate([{"$group": {"_id": "$brand", "q": {"$sum": "$qty"}}}])}
+    bought, sold = sums(purchases), sums(sales)
+    out = []
+    for p in products.find().sort("name", ASCENDING):
+        row = public(p)
+        row["totalPurchased"] = p.get("initialStock", 0) + bought.get(p["name"], 0)
+        row["totalSold"] = sold.get(p["name"], 0)
+        row["currentStock"] = row["totalPurchased"] - row["totalSold"]
+        out.append(row)
+    return jsonify(products=out)
 
 
 @app.post("/api/products")
@@ -635,21 +659,44 @@ def api_edit_product(orig_name):
     if clash:
         raise ApiError(f"Another brand named '{clash['name']}' already exists")
 
-    has_purchased = "purchased" in data and data.get("purchased") is not None and str(data.get("purchased")).strip() != ""
-    if has_purchased:
-        day = valid_date(s(data, "date") or today_iso())
-        purchased_qty = whole(data, "purchased", "Bottles purchased")
-        if purchased_qty < 0:
+    raw_total = data.get("totalPurchased")
+    has_total = raw_total is not None and str(raw_total).strip() != ""
+    plan = None
+    if has_total:
+        target = whole(data, "totalPurchased", "Bottles purchased")
+        if target < 0:
             raise ApiError("Bottles purchased cannot be negative")
-        old_purchased = sum(x["qty"] for x in purchases.find({"brand": prod["name"], "date": day}, {"qty": 1}))
-        delta = purchased_qty - old_purchased
-        if delta < 0:
-            avail = available_stock(prod, day)
-            if avail + delta < 0:
-                min_needed = old_purchased - avail
-                raise ApiError(
-                    f"Cannot set bottles purchased to {purchased_qty}: at least {min_needed} bottle(s) are needed to cover existing sales."
-                )
+        day = valid_date(s(data, "date") or today_iso())
+        old_name = prod["name"]
+        old_rows = list(purchases.find({"brand": old_name}).sort([("date", DESCENDING), ("createdAt", DESCENDING)]))
+        sale_rows = [(x["date"], x["qty"]) for x in sales.find({"brand": old_name}, {"date": 1, "qty": 1})]
+        initial = prod.get("initialStock", 0)
+        current_total = initial + sum(x["qty"] for x in old_rows)
+        delta = target - current_total
+        new_initial = initial
+        updates = {}  # purchase _id -> new qty (0 = delete)
+        extra = 0
+        if delta > 0:
+            extra = delta  # new purchase on the selected date
+        elif delta < 0:
+            remaining = -delta
+            for row in old_rows:  # newest purchases are reduced first
+                if remaining <= 0:
+                    break
+                take = min(remaining, row["qty"])
+                updates[row["_id"]] = row["qty"] - take
+                remaining -= take
+            if remaining > 0:  # then the opening stock
+                new_initial = max(0, initial - remaining)
+        # make sure the stock never goes below zero on any date after the change
+        cand = [(r["date"], updates.get(r["_id"], r["qty"])) for r in old_rows]
+        if extra:
+            cand.append((day, extra))
+        low_point = lowest_balance(new_initial, cand, sale_rows)
+        if low_point < 0:
+            raise ApiError(
+                f"Cannot set bottles purchased to {target}: at least {target - low_point} are needed to cover bottles already sold.")
+        plan = (new_initial, updates, extra, day)
 
     products.update_one({"_id": prod["_id"]}, {"$set": {
         "name": new_name, "rate": rate, "cost": cost, "lowStock": low
@@ -657,10 +704,17 @@ def api_edit_product(orig_name):
     if new_name != prod["name"]:
         sales.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
         purchases.update_many({"brand": prod["name"]}, {"$set": {"brand": new_name}})
-    if has_purchased:
-        purchases.delete_many({"brand": new_name, "date": day})
-        if purchased_qty > 0:
-            purchases.insert_one({"date": day, "brand": new_name, "qty": purchased_qty, "createdAt": time.time()})
+    if plan:
+        new_initial, updates, extra, day = plan
+        if new_initial != prod.get("initialStock", 0):
+            products.update_one({"_id": prod["_id"]}, {"$set": {"initialStock": new_initial}})
+        for pid, qty in updates.items():
+            if qty <= 0:
+                purchases.delete_one({"_id": pid})
+            else:
+                purchases.update_one({"_id": pid}, {"$set": {"qty": qty}})
+        if extra:
+            purchases.insert_one({"date": day, "brand": new_name, "qty": extra, "createdAt": time.time()})
     return jsonify(ok=True)
 
 

@@ -656,19 +656,19 @@
    * ------------------------------------------------------------------ */
   function updateEditStockPreview() {
     var orig = $('ebSelect').value;
-    var st = currentStock(orig);
-    if (!st) {
+    var p = state.products.filter(function (x) { return x.name === orig; })[0];
+    if (!p) {
       $('ebStockInfo').textContent = '';
       return;
     }
     var raw = $('ebPurchased').value;
-    var newPurchased = raw === '' ? st.purchased : (parseInt(raw, 10) || 0);
-    var resulting = st.opening + newPurchased - st.sold;
+    var target = raw === '' ? p.totalPurchased : (parseInt(raw, 10) || 0);
+    var resulting = p.currentStock + (target - p.totalPurchased);
     $('ebStockInfo').textContent =
-      'Current stock: ' + st.closing + ' bottle' + (st.closing === 1 ? '' : 's') +
-      (newPurchased !== st.purchased
+      'Current stock: ' + p.currentStock + ' bottle' + (p.currentStock === 1 ? '' : 's') +
+      (target !== p.totalPurchased
         ? ' → New stock: ' + resulting + ' bottle' + (resulting === 1 ? '' : 's')
-        : ' • Purchased on ' + displayDate(state.date) + ': ' + st.purchased);
+        : ' (purchased ' + p.totalPurchased + ', sold ' + p.totalSold + ')');
   }
 
   function fillEditBrandFields() {
@@ -678,9 +678,8 @@
       $('ebName').value = p.name;
       $('ebRate').value = p.rate;
       $('ebCost').value = p.cost;
+      $('ebPurchased').value = p.totalPurchased;
     }
-    var st = currentStock(orig);
-    $('ebPurchased').value = st ? st.purchased : 0;
     updateEditStockPreview();
   }
 
@@ -722,7 +721,7 @@
       rate: parseFloat($('ebRate').value),
       cost: parseFloat($('ebCost').value),
       date: state.date,
-      purchased: parseInt($('ebPurchased').value || '0', 10)
+      totalPurchased: parseInt($('ebPurchased').value || '0', 10)
     };
     $('editBrandSubmit').disabled = true;
     api('/api/products/' + encodeURIComponent(orig), { method: 'PUT', body: body }).then(function () {
