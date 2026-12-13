@@ -634,11 +634,13 @@ def api_add_product():
     return jsonify(ok=True), 201
 
 
-@app.put("/api/products/<orig_name>")
+@app.put("/api/products/<path:orig_name>")
 @login_required
 def api_edit_product(orig_name):
     orig_name = orig_name.strip()
     prod = products.find_one({"name": orig_name})
+    if not prod:
+        prod = products.find_one({"name": {"$regex": f"^{re.escape(orig_name)}$", "$options": "i"}})
     if not prod:
         raise ApiError("Brand not found", 404)
     data = body_json()
@@ -702,19 +704,22 @@ def api_edit_product(orig_name):
     return jsonify(ok=True)
 
 
-@app.delete("/api/products/<name>")
+@app.delete("/api/products/<path:name>")
 @login_required
 def api_delete_product(name):
     name = name.strip()
     prod = products.find_one({"name": name})
     if not prod:
+        prod = products.find_one({"name": {"$regex": f"^{re.escape(name)}$", "$options": "i"}})
+    if not prod:
         raise ApiError("Brand not found", 404)
-    owed = sales.count_documents({"brand": name, "status": "Pending"})
+    real_name = prod["name"]
+    owed = sales.count_documents({"brand": real_name, "status": "Pending"})
     if owed:
-        raise ApiError(f"Cannot delete {name}: {owed} unpaid sale(s) still use this brand. Collect them first.")
-    if sales.count_documents({"brand": name}) == 0:
-        purchases.delete_many({"brand": name})
-    products.delete_one({"name": name})
+        raise ApiError(f"Cannot delete {real_name}: {owed} unpaid sale(s) still use this brand. Collect them first.")
+    if sales.count_documents({"brand": real_name}) == 0:
+        purchases.delete_many({"brand": real_name})
+    products.delete_one({"_id": prod["_id"]})
     return jsonify(ok=True)
 
 

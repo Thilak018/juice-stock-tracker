@@ -183,7 +183,7 @@
             <div class="col-4"><label class="form-label" for="sQty">Qty</label>
               <input class="form-control" type="number" min="1" step="1" id="sQty" value="1" required></div>
             <div class="col-4"><label class="form-label" for="sRate">Rate (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="sRate" required></div>
+              <input class="form-control" type="number" min="0" step="any" id="sRate" required></div>
             <div class="col-4"><label class="form-label" for="sAmount">Amount (₹)</label>
               <input class="form-control" id="sAmount" readonly tabindex="-1"></div>
             <div class="col-12">
@@ -246,9 +246,11 @@
               <input class="form-control" id="abName" placeholder="e.g. Maaza" maxlength="40" required autocomplete="off">
               <div class="invalid-feedback">Brand name is required.</div></div>
             <div class="col-6"><label class="form-label" for="abRate">Selling rate (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="abRate" required></div>
+              <input class="form-control" type="number" min="0" step="any" id="abRate" required>
+              <div class="invalid-feedback">Enter a valid rate.</div></div>
             <div class="col-6"><label class="form-label" for="abCost">Cost price (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="abCost" required></div>
+              <input class="form-control" type="number" min="0" step="any" id="abCost" required>
+              <div class="invalid-feedback">Enter a valid cost.</div></div>
           </div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
@@ -268,17 +270,22 @@
           <div class="row g-3">
             <div class="col-12"><label class="form-label" for="ebSelect">Select brand</label>
               <select class="form-select" id="ebSelect" required></select>
-              <div class="form-text text-muted-soft" id="ebStockInfo"></div></div>
+              <div class="form-text text-gold" id="ebStockInfo"></div></div>
             <div class="col-12"><label class="form-label" for="ebName">Brand name</label>
               <input class="form-control" id="ebName" maxlength="40" required autocomplete="off">
               <div class="invalid-feedback">Brand name is required.</div></div>
             <div class="col-6"><label class="form-label" for="ebRate">Selling rate (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="ebRate" required></div>
+              <input class="form-control" type="number" min="0" step="any" id="ebRate" required>
+              <div class="invalid-feedback">Enter a valid rate.</div></div>
             <div class="col-6"><label class="form-label" for="ebCost">Cost price (₹)</label>
-              <input class="form-control" type="number" min="0" step="0.5" id="ebCost" required></div>
-            <div class="col-12"><label class="form-label" for="ebPurchased">Bottles purchased</label>
-              <input class="form-control" type="number" min="0" step="1" id="ebPurchased" required>
-              <div class="form-text text-muted-soft" id="ebPurchasedHint">Current bottles in stock. Change this number to add or fix stock directly.</div></div>
+              <input class="form-control" type="number" min="0" step="any" id="ebCost" required>
+              <div class="invalid-feedback">Enter a valid cost.</div></div>
+            <div class="col-6"><label class="form-label" for="ebStock">Current stock</label>
+              <input class="form-control" type="number" min="0" step="1" id="ebStock" required>
+              <div class="invalid-feedback">Enter 0 or more.</div></div>
+            <div class="col-6"><label class="form-label" for="ebPurchased">Add bottles purchased</label>
+              <input class="form-control" type="number" min="0" step="1" id="ebPurchased" value="0">
+              <div class="invalid-feedback">Enter 0 or more.</div></div>
           </div>
         </div>
         <div class="modal-footer"><button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>

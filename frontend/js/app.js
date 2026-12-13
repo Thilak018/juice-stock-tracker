@@ -668,13 +668,17 @@
       return;
     }
     var cur = brandClosingStock(orig);
-    var raw = $('ebPurchased').value;
-    var target = raw === '' ? cur : (parseInt(raw, 10) || 0);
-    $('ebStockInfo').textContent =
-      'Current stock: ' + cur + ' bottle' + (cur === 1 ? '' : 's') +
-      (target !== cur
-        ? ' → New stock: ' + target + ' bottle' + (target === 1 ? '' : 's')
-        : '');
+    var baseRaw = $('ebStock').value;
+    var base = baseRaw === '' ? cur : (parseInt(baseRaw, 10) || 0);
+    var added = parseInt($('ebPurchased').value || '0', 10) || 0;
+    var target = base + added;
+    if (added > 0 && base === cur) {
+      $('ebStockInfo').textContent = cur + ' in stock + ' + added + ' purchased → New stock: ' + target + ' bottle' + (target === 1 ? '' : 's');
+    } else if (target !== cur) {
+      $('ebStockInfo').textContent = 'Current stock: ' + cur + ' → New stock: ' + target + ' bottle' + (target === 1 ? '' : 's');
+    } else {
+      $('ebStockInfo').textContent = 'Current stock: ' + cur + ' bottle' + (cur === 1 ? '' : 's');
+    }
   }
 
   function fillEditBrandFields() {
@@ -685,7 +689,8 @@
       $('ebRate').value = p.rate;
       $('ebCost').value = p.cost;
     }
-    $('ebPurchased').value = brandClosingStock(orig);
+    $('ebStock').value = brandClosingStock(orig);
+    $('ebPurchased').value = '0';
     updateEditStockPreview();
   }
 
@@ -693,6 +698,7 @@
     hideErr($('editBrandError'));
     fillEditBrandFields();
   });
+  $('ebStock').addEventListener('input', updateEditStockPreview);
   $('ebPurchased').addEventListener('input', updateEditStockPreview);
 
   $('btnEditBrand').addEventListener('click', function () {
@@ -718,16 +724,18 @@
     var form = e.currentTarget;
     hideErr($('editBrandError'));
     $('ebName').value = $('ebName').value.trim();
+    if ($('ebPurchased').value.trim() === '') $('ebPurchased').value = '0';
     form.classList.add('was-validated');
     if (!form.checkValidity()) return;
 
     var orig = $('ebSelect').value;
+    var target = (parseInt($('ebStock').value || '0', 10) || 0) + (parseInt($('ebPurchased').value || '0', 10) || 0);
     var body = {
       name: $('ebName').value,
       rate: parseFloat($('ebRate').value),
       cost: parseFloat($('ebCost').value),
       date: state.date,
-      targetStock: parseInt($('ebPurchased').value || '0', 10)
+      targetStock: target
     };
     $('editBrandSubmit').disabled = true;
     api('/api/products/' + encodeURIComponent(orig), { method: 'PUT', body: body }).then(function () {
